@@ -66,6 +66,7 @@ class RtlLessCompiler extends LessCompiler
         return empty($minified) ? $css : $minified;
     }
 
+    #[\Override]
     protected function renderOutput(array $sources): ?string
     {
         $this->rtlSource = null;
@@ -80,7 +81,15 @@ class RtlLessCompiler extends LessCompiler
             $this->rtlSource = $css;
         }
 
-        return $this->useCssMinifier() ? $this->minifyCssCode($css) : $css;
+        if (! $this->useCssMinifier()) {
+            return $css;
+        }
+
+        // Both stylesheets share a revision. Moving an rtl:ignore directive
+        // changes the mirrored output even when minification strips the comment.
+        $output = $this->minifyCssCode($css);
+
+        return $this->rtlSource === null ? $output : $output.'/*rtl-'.hash('crc32b', $css).'*/';
     }
 
     protected function writePendingSidecars(): void
