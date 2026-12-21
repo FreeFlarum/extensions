@@ -1,6 +1,6 @@
 # FreeFlarum Extensions
 
-Vibecoded forks of Flarum v1 extensions, just to provide compatibility with Flarum v2.
+Temporary compatibility ports for Flarum 2. Use the original release once it supports the current core.
 
 ## Motivation
 
@@ -11,7 +11,7 @@ compatibility.
 
 ## Disclaimer
 
-These extensions were all coded by AI (Claude Opus 5.5 xhigh effort) under MINIMAL SUPERVISION, from the original extensions
+These extensions were ported by AI under MINIMAL SUPERVISION, from the original extensions
 (according to their license).
 
 While most of them are being used on FreeFlarum and have been tested, they are not guaranteed to work perfectly.
