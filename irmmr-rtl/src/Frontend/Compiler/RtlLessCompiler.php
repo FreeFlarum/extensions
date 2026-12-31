@@ -16,7 +16,6 @@ use Flarum\Frontend\Compiler\LessCompiler;
 use Flarum\Frontend\Compiler\Source\FileSource;
 use Irmmr\RTLCss\Encode;
 use Irmmr\RTLCss\Parser as RTLParser;
-use Less_Exception_Parser;
 use Less_Parser;
 use Less_Tree;
 use MatthiasMullie\Minify;
@@ -146,22 +145,18 @@ class RtlLessCompiler extends LessCompiler
     }
 
     /**
-     * Keep this in sync with Flarum 2.1's compile(). Core hardcodes LESS
+     * Keep this in sync with Flarum's compileSources(). Core hardcodes LESS
      * compression, but the RTL parser needs comments such as `rtl:ignore`.
      */
     #[\Override]
-    protected function compile(array $sources): string
+    protected function compileSources(array $sources): string
     {
         if (! $this->useRtlCompiler()) {
-            return parent::compile($sources);
+            return parent::compileSources($sources);
         }
 
         if (! count($sources)) {
             return '';
-        }
-
-        if (! empty($this->settings->get('custom_less_error'))) {
-            unset($sources['custom_less']);
         }
 
         $maxNestingLevel = ini_get('xdebug.max_nesting_level');
@@ -200,27 +195,7 @@ class RtlLessCompiler extends LessCompiler
                 $parser->registerFunction($name, $callback);
             }
 
-            try {
-                $compiled = $this->finalize($parser->getCss());
-
-                if (isset($sources['custom_less']) && $this->settings->get('custom_less_error')) {
-                    $this->settings->delete('custom_less_error');
-                }
-
-                return $compiled;
-            } catch (Less_Exception_Parser $e) {
-                if (isset($sources['custom_less'])) {
-                    unset($sources['custom_less']);
-
-                    $compiled = $this->compile($sources);
-
-                    $this->settings->set('custom_less_error', $e->getMessage());
-
-                    return $compiled;
-                }
-
-                throw $e;
-            }
+            return $this->finalize($parser->getCss());
         } finally {
             // Release the previous parse tree before processing the RTL copy.
             Less_Tree::$parse = new Less_Parser();
